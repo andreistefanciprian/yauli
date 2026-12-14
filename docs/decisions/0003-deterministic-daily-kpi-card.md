@@ -15,7 +15,9 @@ The timeline daily report is a deterministic KPI card owned by backend-api.
 For every selected day it returns the baby's day-specific title and exactly
 four metrics in a stable order:
 
-1. feed count, total recorded volume, and total recorded duration;
+1. milk-feed count, total recorded milk volume, total recorded breast-feed
+   duration, and a separate Solids event count when one or more Solids events
+   were recorded;
 2. completed sleep count and duration;
 3. pump count, recorded volume, and recorded duration;
 4. nappy count.
@@ -54,6 +56,11 @@ represents recorded completed duration, matching the existing deterministic
 report calculations. Pump volume and duration likewise sum recorded values
 without estimating missing duration. Zero-value metrics are still displayed so
 the layout never shifts.
+
+Solids remain a distinct event type and never increase the milk-feed count,
+volume, or duration. When present, their count appears as an additional detail
+line within the existing Feed KPI so the stable four-metric layout does not
+change. The Solids detail line is omitted when its count is zero.
 
 The UI no longer gives a generated narrative interpretation. Scheduled email
 reports continue to provide AI-generated summaries through the separate generic

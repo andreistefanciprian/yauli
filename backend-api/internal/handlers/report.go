@@ -36,6 +36,7 @@ type dailyReportMetric struct {
 
 type dailyReportStats struct {
 	FeedCount         int
+	SolidCount        int
 	BreastFeedMinutes int
 	BottleMl          int
 	BreastFeeds       int
@@ -181,7 +182,12 @@ func buildDailyReportCard(events []store.Event) *dailyReportCardResponse {
 }
 
 func dailyReportFeedDetail(stats dailyReportStats) string {
-	return fmt.Sprintf("%s (breast) · %d ml (bottle)", formatCompactReportDurationMinutes(stats.BreastFeedMinutes), stats.BottleMl)
+	// Solids appear on the existing card but never change milk-feed totals.
+	detail := fmt.Sprintf("%s (breast) · %d ml (bottle)", formatCompactReportDurationMinutes(stats.BreastFeedMinutes), stats.BottleMl)
+	if stats.SolidCount > 0 {
+		detail += " · " + pluralize(stats.SolidCount, "solids event", "solids events")
+	}
+	return detail
 }
 
 func dailyReportPumpDetail(stats dailyReportStats) string {
@@ -282,6 +288,8 @@ func (s *dailyReportStats) add(ev store.Event) {
 		}
 	case eventTypeGrowthMeasurement:
 		s.GrowthCount++
+	case eventTypeSolid:
+		s.SolidCount++
 	}
 }
 
@@ -316,6 +324,9 @@ func dailyReportHighlights(stats dailyReportStats, period dailyReportPeriod) []s
 	if stats.FeedCount > 0 {
 		highlights = append(highlights, feedHighlight(stats))
 	}
+	if stats.SolidCount > 0 {
+		highlights = append(highlights, pluralize(stats.SolidCount, "solids event", "solids events")+" recorded.")
+	}
 	if stats.NappyCount > 0 {
 		highlights = append(highlights, nappyHighlight(stats))
 	}
@@ -344,13 +355,16 @@ func dailyReportHighlights(stats dailyReportStats, period dailyReportPeriod) []s
 }
 
 func (s dailyReportStats) totalEvents() int {
-	return s.FeedCount + s.NappyCount + s.SleepCount + s.PumpCount + s.BathCount + s.ObservationCount + s.TemperatureCount + s.MedicationEvents + s.GrowthCount
+	return s.FeedCount + s.SolidCount + s.NappyCount + s.SleepCount + s.PumpCount + s.BathCount + s.ObservationCount + s.TemperatureCount + s.MedicationEvents + s.GrowthCount
 }
 
 func activeReportAreas(stats dailyReportStats) []string {
 	var areas []string
 	if stats.FeedCount > 0 {
 		areas = append(areas, "feeding")
+	}
+	if stats.SolidCount > 0 {
+		areas = append(areas, "solids")
 	}
 	if stats.NappyCount > 0 {
 		areas = append(areas, "nappies")

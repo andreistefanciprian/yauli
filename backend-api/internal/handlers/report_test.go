@@ -59,6 +59,26 @@ func TestBuildDailyReportSummarizesTimelineEvents(t *testing.T) {
 	}
 }
 
+func TestBuildDailyReportIncludesSolidsWithoutChangingFeedTotals(t *testing.T) {
+	start := time.Date(2026, 7, 11, 0, 0, 0, 0, time.UTC)
+	report := buildDailyReport([]store.Event{
+		{EventType: eventTypeSolid, Attributes: map[string]any{"food": "Strawberry"}},
+		{EventType: eventTypeFeed, Attributes: map[string]any{"type": "formula", "amount_ml": float64(70)}},
+	}, timelineDayWindow{From: start, To: start.Add(12 * time.Hour)}, start.Add(12*time.Hour), dailyReportPeriodFor(start, start))
+
+	if len(report.Highlights) != 2 || report.Highlights[0] != "1 feed with 70 ml recorded." || report.Highlights[1] != "1 solids event recorded." {
+		t.Fatalf("Highlights = %#v", report.Highlights)
+	}
+
+	card := buildDailyReportCard([]store.Event{
+		{EventType: eventTypeSolid, Attributes: map[string]any{"food": "Strawberry"}},
+		{EventType: eventTypeFeed, Attributes: map[string]any{"type": "formula", "amount_ml": float64(70)}},
+	})
+	if card.Metrics[0].Count != 1 || card.Metrics[0].Detail != "0m (breast) · 70 ml (bottle) · 1 solids event" {
+		t.Fatalf("feed metric = %#v", card.Metrics[0])
+	}
+}
+
 func TestBuildDailyReportCardReturnsFourKPIs(t *testing.T) {
 	events := []store.Event{
 		{EventType: eventTypeFeed, Attributes: map[string]any{"type": "formula", "amount_ml": float64(80), "duration_minutes": float64(10)}},

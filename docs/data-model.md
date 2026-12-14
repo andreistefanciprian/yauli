@@ -39,6 +39,7 @@ All timeline records share one `events` table with an `event_type`,
 Implemented event types:
 
 * Feed
+* Solids
 * Nappy
 * Sleep
 * Pump
@@ -47,6 +48,14 @@ Implemented event types:
 * Temperature
 * Medication, including vaccine records
 * Growth measurement
+
+Each Solids event has required free-text `food` and `serving_method`
+(`fruit_feeder`, `puree`, `mashed`, `finger_food`, or `other`). Optional
+attributes are `amount` (`taste`, `little`, `some`, `most`, or `all`),
+`response` (`liked`, `unsure`, or `disliked`), `first_time`, and free-text
+`notes`. `first_time` is an explicit user-selected "First taste" tag; the
+backend does not infer it from history. Solids are separate from milk Feed
+events and therefore do not contribute to feed totals or insights.
 
 Each Medication event stores one or more items in an `items` attribute. Every
 item uses `kind` (`medicine`, `vaccine`, or `other`) and a required free-text

@@ -60,6 +60,7 @@
 
   --color-event-nappy: #5FBCB0;
   --color-event-feed: #E8A87C;
+  --color-event-solid: #78A66A;
   --color-event-pump: #D9946A;
   --color-event-bath: #6FAAD1;
   --color-event-observation: #9CAF88;
@@ -113,6 +114,7 @@
      dark base below so the same hues carry through in dark mode. */
   --card-bg-nappy: color-mix(in srgb, var(--color-event-nappy) 20%, var(--color-surface));
   --card-bg-feed: color-mix(in srgb, var(--color-event-feed) 20%, var(--color-surface));
+  --card-bg-solid: color-mix(in srgb, var(--color-event-solid) 20%, var(--color-surface));
   --card-bg-pump: color-mix(in srgb, var(--color-event-pump) 20%, var(--color-surface));
   --card-bg-bath: color-mix(in srgb, var(--color-event-bath) 20%, var(--color-surface));
   --card-bg-sleep: color-mix(in srgb, var(--color-event-sleep) 20%, var(--color-surface));
@@ -158,6 +160,7 @@
 
     --card-bg-nappy: color-mix(in srgb, var(--color-event-nappy) 28%, #1B1712);
     --card-bg-feed: color-mix(in srgb, var(--color-event-feed) 28%, #1B1712);
+    --card-bg-solid: color-mix(in srgb, var(--color-event-solid) 28%, #1B1712);
     --card-bg-pump: color-mix(in srgb, var(--color-event-pump) 28%, #1B1712);
     --card-bg-bath: color-mix(in srgb, var(--color-event-bath) 28%, #1B1712);
     --card-bg-sleep: color-mix(in srgb, var(--color-event-sleep) 28%, #1B1712);
@@ -1432,6 +1435,7 @@ h2 {
 
 .type-filter-chip[data-filter-type="nappy"] { background: var(--card-bg-nappy); }
 .type-filter-chip[data-filter-type="feed"] { background: var(--card-bg-feed); }
+.type-filter-chip[data-filter-type="solid"] { background: var(--card-bg-solid); }
 .type-filter-chip[data-filter-type="pump"] { background: var(--card-bg-pump); }
 .type-filter-chip[data-filter-type="bath"] { background: var(--card-bg-bath); }
 .type-filter-chip[data-filter-type="sleep"] { background: var(--card-bg-sleep); }
@@ -1442,6 +1446,7 @@ h2 {
 
 .type-filter-chip[data-filter-type="nappy"] .event-type-icon { color: var(--color-event-nappy); }
 .type-filter-chip[data-filter-type="feed"] .event-type-icon { color: var(--color-event-feed); }
+.type-filter-chip[data-filter-type="solid"] .event-type-icon { color: var(--color-event-solid); }
 .type-filter-chip[data-filter-type="pump"] .event-type-icon { color: var(--color-event-pump); }
 .type-filter-chip[data-filter-type="bath"] .event-type-icon { color: var(--color-event-bath); }
 .type-filter-chip[data-filter-type="sleep"] .event-type-icon { color: var(--color-event-sleep); }
@@ -2146,6 +2151,7 @@ h2 {
 
 .event-nappy .event-marker { background: var(--card-bg-nappy); color: var(--color-event-nappy); }
 .event-feed .event-marker { background: var(--card-bg-feed); color: var(--color-event-feed); }
+.event-solid .event-marker { background: var(--card-bg-solid); color: var(--color-event-solid); }
 .event-pump .event-marker { background: var(--card-bg-pump); color: var(--color-event-pump); }
 .event-bath .event-marker { background: var(--card-bg-bath); color: var(--color-event-bath); }
 .event-sleep .event-marker { background: var(--card-bg-sleep); color: var(--color-event-sleep); }
@@ -2153,6 +2159,15 @@ h2 {
 .event-temperature .event-marker { background: var(--card-bg-temperature); color: var(--color-event-health); }
 .event-medication .event-marker { background: var(--card-bg-medication); color: var(--color-event-medication); }
 .event-growth .event-marker { background: var(--card-bg-growth); color: var(--color-event-weight); }
+
+.solid-timeline-detail {
+  display: grid;
+  align-items: initial;
+  gap: 0.15rem;
+}
+
+.solid-timeline-detail > span { display: block; }
+.solid-timeline-notes { color: var(--color-text-secondary); }
 
 .empty {
   color: var(--color-text-muted);
@@ -2473,6 +2488,9 @@ dialog#insights-chatgpt-dialog::backdrop {
 .type-choice-feed .type-choice-icon {
   color: var(--color-event-feed);
 }
+
+.type-choice-solid { background: var(--card-bg-solid); }
+.type-choice-solid .type-choice-icon { color: var(--color-event-solid); }
 
 .type-choice-pump {
   background: var(--card-bg-pump);
@@ -3450,6 +3468,7 @@ textarea {
 
   .type-filter-chip[data-filter-type="nappy"] .event-type-icon { background: var(--card-bg-nappy); }
   .type-filter-chip[data-filter-type="feed"] .event-type-icon { background: var(--card-bg-feed); }
+  .type-filter-chip[data-filter-type="solid"] .event-type-icon { background: var(--card-bg-solid); }
   .type-filter-chip[data-filter-type="pump"] .event-type-icon { background: var(--card-bg-pump); }
   .type-filter-chip[data-filter-type="bath"] .event-type-icon { background: var(--card-bg-bath); }
   .type-filter-chip[data-filter-type="sleep"] .event-type-icon { background: var(--card-bg-sleep); }

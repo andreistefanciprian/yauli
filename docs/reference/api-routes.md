@@ -269,9 +269,16 @@ signature/expiry and decodes the caller's identity into context — see
 * `DELETE /api/v1/babies/current/events/{id}` → `DeleteEvent`, removes one
   current-baby event regardless of type.
 * Per event type, nested under its plural resource name (`/nappies`,
-  `/feeds`, `/pumps`, `/baths`, `/sleeps`, `/observations`,
+  `/feeds`, `/solids`, `/pumps`, `/baths`, `/sleeps`, `/observations`,
   `/temperatures`, `/medications`, `/growth-measurements`):
   * `POST /api/v1/babies/current/<resource>` → `Create<Type>`
+  * Solids require free-text `food` and a `serving_method`. `amount`,
+    `response`, `first_time` (the user-selected First taste tag), `notes`, and
+    `occurred_at` are optional. Solids appear in daily report highlights and
+    as a separate detail line under the Feeds day-card metric, but remain
+    excluded from the milk feed count, milk totals, and Feed Insights.
+    The web form defaults to Fruit feeder, Just a taste, and Liked it; First
+    taste remains unchecked until the user explicitly selects it.
   * Feed, pump, and sleep events without `duration_minutes` are ongoing.
     Adding a duration completes the event.
   * Medication events contain a non-empty `items` array plus optional `notes`
@@ -344,7 +351,7 @@ generic `ListEvents(ctx, resource string, date string, out any)`,
 `ListEvents(ctx, "events", selectedDate, &events)` (backend-api's `/events`
 endpoint, already merged, date-filtered, and sorted newest-first across
 every event type); creates still go through `CreateEvent(ctx, "<resource>", payload)` per type
-(`"nappies"`, `"feeds"`, `"pumps"`, `"baths"`, `"sleeps"`,
+(`"nappies"`, `"feeds"`, `"solids"`, `"pumps"`, `"baths"`, `"sleeps"`,
 `"observations"`, `"temperatures"`, `"medications"`,
 `"growth-measurements"`), while edits go
 through the combined `UpdateEvent` route. The only shape

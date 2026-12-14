@@ -130,6 +130,7 @@ Never pure black.
 |-------------|---------------------------|-----------|
 | Nappy       | `--color-event-nappy`     | `#5FBCB0` |
 | Feed        | `--color-event-feed`      | `#E8A87C` |
+| Solids      | `--color-event-solid`     | `#78A66A` |
 | Pump        | `--color-event-pump`      | `#D9946A` |
 | Bath        | `--color-event-bath`      | `#6FAAD1` |
 | Sleep       | `--color-event-sleep`     | `#B99BD1` |
