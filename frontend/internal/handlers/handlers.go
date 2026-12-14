@@ -207,7 +207,17 @@ func isHTMXPartialRequest(r *http.Request) bool {
 		r.Header.Get("Sec-Fetch-Dest") != "document"
 }
 
+// setHTMXVariantHeaders marks a response whose body depends on whether the
+// request came from HTMX. The same URL returns either a fragment or a full
+// page, so without these headers the browser's HTTP cache can reuse a stored
+// fragment for a later document navigation and show it unstyled.
+func setHTMXVariantHeaders(w http.ResponseWriter) {
+	w.Header().Add("Vary", "HX-Request")
+	w.Header().Set("Cache-Control", "no-store")
+}
+
 func (h *Handlers) renderIndex(w http.ResponseWriter, r *http.Request) {
+	setHTMXVariantHeaders(w)
 	baby, loc, err := h.currentBabyLocation(r.Context())
 	if err != nil {
 		if errors.Is(err, backendclient.ErrNotFound) {

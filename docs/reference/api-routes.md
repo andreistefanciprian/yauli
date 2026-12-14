@@ -389,6 +389,9 @@ type) fed by a single "Add Event" dialog (not one form per event type).
   HTMX history-restoration and top-level document requests always receive the
   complete index page, even if they carry `HX-Request`, so a restored browser
   tab cannot display the unstyled workspace fragment as a whole document.
+  `GET /app` and `GET /insights` also send `Vary: HX-Request` and
+  `Cache-Control: no-store`, so the browser's HTTP cache never serves a stored
+  fragment for a later document navigation to the same URL.
 * The frontend-only `GET /timeline/events/stream` route proxies backend-api's
   private SSE response through the browser's cookie-authenticated frontend
   session. `frontend/static/app.js` opens that same-origin stream and treats
