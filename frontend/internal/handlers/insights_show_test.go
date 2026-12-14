@@ -58,6 +58,28 @@ func TestShowInsightsFetchesBabyOnFullPageRequest(t *testing.T) {
 	}
 }
 
+// TestShowInsightsMarksResponseUncacheableAcrossHTMXVariants is a regression
+// test: /insights returns a fragment for HTMX and a full page otherwise, so a
+// browser must never reuse one for the other from its HTTP cache.
+func TestShowInsightsMarksResponseUncacheableAcrossHTMXVariants(t *testing.T) {
+	for _, hxRequest := range []string{"", "true"} {
+		fake := &insightsShowFakeBackend{}
+		h := &Handlers{Backend: fake, Templates: insightsShowTestTemplates(t)}
+		req := httptest.NewRequest(http.MethodGet, "/insights?category=overview&range=7", nil)
+		if hxRequest != "" {
+			req.Header.Set("HX-Request", hxRequest)
+		}
+		recorder := httptest.NewRecorder()
+		h.ShowInsights(recorder, req)
+		if got := recorder.Header().Get("Vary"); got != "HX-Request" {
+			t.Fatalf("HX-Request=%q: Vary = %q, want HX-Request", hxRequest, got)
+		}
+		if got := recorder.Header().Get("Cache-Control"); got != "no-store" {
+			t.Fatalf("HX-Request=%q: Cache-Control = %q, want no-store", hxRequest, got)
+		}
+	}
+}
+
 // TestShowInsightsRedirectsToOnboardingWhenBabyNotFound is a regression test:
 // ShowInsights stopped fetching the baby profile eagerly (that's the whole
 // point of the redundant-refetch fix above), so the no-baby-yet condition —
@@ -204,4 +226,39 @@ func (f *insightsShowFakeBackend) RemoveTimelineMember(context.Context, string) 
 
 func (f *insightsShowFakeBackend) Unsubscribe(context.Context, string, string, string) error {
 	return errors.New("not implemented")
+}
+
+// indexHTMXVariantFakeBackend lets Index render an empty timeline.
+type indexHTMXVariantFakeBackend struct {
+	insightsShowFakeBackend
+}
+
+func (f *indexHTMXVariantFakeBackend) ListEvents(context.Context, string, string, any) error {
+	return nil
+}
+
+// TestIndexMarksResponseUncacheableAcrossHTMXVariants is a regression test:
+// /app returns a fragment for HTMX and a full page otherwise, so a browser
+// must never reuse one for the other from its HTTP cache.
+func TestIndexMarksResponseUncacheableAcrossHTMXVariants(t *testing.T) {
+	templates := template.Must(template.New("timeline-workspace").Parse("workspace"))
+	template.Must(templates.New("index").Parse("page"))
+	for _, hxRequest := range []string{"", "true"} {
+		h := &Handlers{Backend: &indexHTMXVariantFakeBackend{}, Templates: templates}
+		req := httptest.NewRequest(http.MethodGet, "/app", nil)
+		if hxRequest != "" {
+			req.Header.Set("HX-Request", hxRequest)
+		}
+		recorder := httptest.NewRecorder()
+		h.Index(recorder, req)
+		if recorder.Code != http.StatusOK {
+			t.Fatalf("HX-Request=%q: status = %d, body = %s", hxRequest, recorder.Code, recorder.Body.String())
+		}
+		if got := recorder.Header().Get("Vary"); got != "HX-Request" {
+			t.Fatalf("HX-Request=%q: Vary = %q, want HX-Request", hxRequest, got)
+		}
+		if got := recorder.Header().Get("Cache-Control"); got != "no-store" {
+			t.Fatalf("HX-Request=%q: Cache-Control = %q, want no-store", hxRequest, got)
+		}
+	}
 }

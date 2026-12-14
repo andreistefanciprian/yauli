@@ -460,6 +460,7 @@ func writeInsightsFetchError(w http.ResponseWriter, r *http.Request, err error, 
 }
 
 func (h *Handlers) ShowInsights(w http.ResponseWriter, r *http.Request) {
+	setHTMXVariantHeaders(w)
 	category := insightsCategoryFromQuery(r)
 
 	var view InsightsViewData
