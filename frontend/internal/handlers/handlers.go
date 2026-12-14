@@ -145,6 +145,11 @@ type TimelineEvent struct {
 	Notes               string
 	Text                string
 	Category            string
+	Food                string
+	ServingMethod       string
+	SolidAmount         string
+	SolidResponse       string
+	FirstTime           bool
 }
 
 type TimelineViewData struct {
@@ -356,6 +361,37 @@ func (h *Handlers) CreateFeed(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	h.renderTimeline(w, r, loc)
+}
+
+func (h *Handlers) CreateSolid(w http.ResponseWriter, r *http.Request) {
+	// The frontend only translates the form; backend-api owns validation.
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "invalid form", http.StatusBadRequest)
+		return
+	}
+	_, loc, err := h.currentBabyLocation(r.Context())
+	if err != nil {
+		log.Printf("%v", err)
+		http.Error(w, "failed to load baby", http.StatusBadGateway)
+		return
+	}
+	occurredAt, err := parseEventTime(loc, r.FormValue("date"), r.FormValue("time"))
+	if err != nil {
+		http.Error(w, "invalid date/time", http.StatusBadRequest)
+		return
+	}
+	payload := map[string]any{
+		"food": r.FormValue("food"), "serving_method": r.FormValue("serving_method"),
+		"amount": r.FormValue("amount"), "response": r.FormValue("response"),
+		"first_time": r.FormValue("first_time") == "true", "notes": r.FormValue("notes"),
+		"occurred_at": occurredAt.Format(time.RFC3339),
+	}
+	if err := h.Backend.CreateEvent(r.Context(), "solids", payload); err != nil {
+		log.Printf("create solid: %v", err)
+		writeBackendEventError(w, err, "failed to save solids event")
+		return
+	}
 	h.renderTimeline(w, r, loc)
 }
 
@@ -755,6 +791,13 @@ func (h *Handlers) eventUpdatePayloadFromForm(loc *time.Location, r *http.Reques
 		if amountMl != nil {
 			attributes["amount_ml"] = *amountMl
 		}
+	case "solid":
+		attributes["food"] = r.FormValue("food")
+		attributes["serving_method"] = r.FormValue("serving_method")
+		attributes["amount"] = r.FormValue("amount")
+		attributes["response"] = r.FormValue("response")
+		attributes["first_time"] = r.FormValue("first_time") == "true"
+		attributes["notes"] = r.FormValue("notes")
 	case "pump":
 		amountMl, err := parseRequiredPositiveInt(r.FormValue("amount_ml"))
 		if err != nil {
@@ -1161,6 +1204,8 @@ func timelineEvent(ev backendclient.Event, loc *time.Location, now time.Time) (T
 		te = nappyTimelineEvent(ev, loc, now)
 	case "feed":
 		te = feedTimelineEvent(ev, loc, now)
+	case "solid":
+		te = solidTimelineEvent(ev, loc, now)
 	case "pump":
 		te = pumpTimelineEvent(ev, loc, now)
 	case "bath":
@@ -1184,6 +1229,77 @@ func timelineEvent(ev backendclient.Event, loc *time.Location, now time.Time) (T
 	te.DateValue = occurredAt.Format(dateFieldLayout)
 	te.TimeValue = occurredAt.Format(timeFieldLayout)
 	return te, true
+}
+
+func solidTimelineEvent(ev backendclient.Event, loc *time.Location, now time.Time) TimelineEvent {
+	// Build the same compact, dot-separated detail used by other timeline rows.
+	occurredAt := ev.OccurredAt.In(loc)
+	food := attributeString(ev.Attributes, "food")
+	method := attributeString(ev.Attributes, "serving_method")
+	amount := attributeString(ev.Attributes, "amount")
+	response := attributeString(ev.Attributes, "response")
+	firstTime, _ := ev.Attributes["first_time"].(bool)
+	notes := attributeString(ev.Attributes, "notes")
+	parts := []string{solidServingMethodLabel(method)}
+	if amount != "" {
+		parts = append(parts, solidAmountLabel(amount))
+	}
+	if response != "" {
+		parts = append(parts, solidResponseLabel(response))
+	}
+	if firstTime {
+		parts = append(parts, "First taste")
+	}
+	return TimelineEvent{
+		CSSClass: "solid", TypeLabel: food, Kind: "Solids", Detail: strings.Join(parts, " · "),
+		Time: formatEventTime(occurredAt, now), Food: food, ServingMethod: method,
+		SolidAmount: amount, SolidResponse: response, FirstTime: firstTime, Notes: notes,
+	}
+}
+
+func solidServingMethodLabel(value string) string {
+	switch value {
+	case "fruit_feeder":
+		return "Fruit feeder"
+	case "puree":
+		return "Purée"
+	case "mashed":
+		return "Mashed"
+	case "finger_food":
+		return "Finger food"
+	default:
+		return "Other"
+	}
+}
+
+func solidAmountLabel(value string) string {
+	switch value {
+	case "taste":
+		return "Just a taste"
+	case "little":
+		return "A little"
+	case "some":
+		return "Some"
+	case "most":
+		return "Most offered"
+	case "all":
+		return "All offered"
+	default:
+		return titleCase(value)
+	}
+}
+
+func solidResponseLabel(value string) string {
+	switch value {
+	case "liked":
+		return "😊 Liked it"
+	case "unsure":
+		return "😐 Unsure"
+	case "disliked":
+		return "😣 Disliked it"
+	default:
+		return titleCase(value)
+	}
 }
 
 func nappyTimelineEvent(ev backendclient.Event, loc *time.Location, now time.Time) TimelineEvent {

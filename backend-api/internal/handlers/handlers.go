@@ -558,6 +558,12 @@ func normalizeEventAttributesForTime(w http.ResponseWriter, eventType string, ra
 		return attributes, true
 	case eventTypeMedication:
 		return normalizeMedicationEventAttributes(w, raw)
+	case eventTypeSolid:
+		firstTime, ok := optionalSolidBool(w, raw, "first_time")
+		if !ok {
+			return nil, false
+		}
+		return solidEventAttributes(w, attributeString(raw, "food"), SolidServingMethod(attributeString(raw, "serving_method")), SolidAmount(attributeString(raw, "amount")), SolidResponse(attributeString(raw, "response")), firstTime, attributeString(raw, "notes"))
 	case eventTypeGrowthMeasurement:
 		var weightGrams *int
 		if value, ok := attributeOptionalInt(raw, "weight_grams"); ok {

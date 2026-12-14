@@ -24,6 +24,7 @@ const babyDateTimeFormatter = new Intl.DateTimeFormat("en-AU", {
 const typeLabels = {
   nappy: "Log a nappy",
   feed: "Log a feed",
+  solid: "Log solids",
   pump: "Log pumping",
   bath: "Log a bath",
   sleep: "Log sleep",
@@ -799,6 +800,15 @@ function openEditDialog(card) {
       updateFeedDuration(editForm);
       updateFeedAmountFields(editForm);
       setCheckboxValues(activeSection, "labels", card.dataset.labels);
+      setFieldValue(activeSection, "notes", card.dataset.notes);
+      break;
+    case "solid":
+      // Missing optional values use the same defaults as a new Solids form.
+      setFieldValue(activeSection, "food", card.dataset.food);
+      setRadioValue(activeSection, "serving_method", card.dataset.servingMethod, "fruit_feeder");
+      setRadioValue(activeSection, "amount", card.dataset.solidAmount, "taste");
+      setRadioValue(activeSection, "response", card.dataset.solidResponse, "liked");
+      setCheckboxValues(activeSection, "first_time", card.dataset.firstTime === "true" ? "true" : "");
       setFieldValue(activeSection, "notes", card.dataset.notes);
       break;
     case "pump":

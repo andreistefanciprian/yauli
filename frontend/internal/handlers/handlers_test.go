@@ -328,6 +328,53 @@ func TestFeedTimelineEventMarksMissingDurationOngoing(t *testing.T) {
 	}
 }
 
+func TestSolidTimelineEventFormatsFirstTaste(t *testing.T) {
+	loc := time.FixedZone("ACST", 9*60*60+30*60)
+	occurredAt := time.Date(2026, 7, 14, 16, 30, 0, 0, loc)
+	event := solidTimelineEvent(backendclient.Event{
+		EventType: "solid", OccurredAt: occurredAt,
+		Attributes: map[string]any{
+			"food": "Strawberry", "serving_method": "fruit_feeder", "amount": "little",
+			"response": "liked", "first_time": true, "notes": "Enjoyed the juice.",
+		},
+	}, loc, occurredAt.Add(time.Minute))
+
+	if event.TypeLabel != "Strawberry" || event.Kind != "Solids" {
+		t.Fatalf("title = %q / %q", event.TypeLabel, event.Kind)
+	}
+	if event.Detail != "Fruit feeder · A little · 😊 Liked it · First taste" || event.Notes != "Enjoyed the juice." {
+		t.Fatalf("Detail = %q", event.Detail)
+	}
+	if !event.FirstTime || event.Food != "Strawberry" || event.ServingMethod != "fruit_feeder" {
+		t.Fatalf("edit fields = %#v", event)
+	}
+}
+
+func TestSolidUpdatePayloadIncludesDefaultsAndFirstTasteSelection(t *testing.T) {
+	form := url.Values{
+		"event_type": {"solid"}, "food": {"Banana"}, "serving_method": {"fruit_feeder"},
+		"amount": {"taste"}, "response": {"liked"}, "first_time": {"true"},
+		"notes": {"A small taste"}, "date": {"2026-12-14"}, "time": {"16:30"},
+	}
+	req := httptest.NewRequest(http.MethodPatch, "/events/solid-1", strings.NewReader(form.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	if err := req.ParseForm(); err != nil {
+		t.Fatal(err)
+	}
+
+	payload, err := (&Handlers{}).eventUpdatePayloadFromForm(time.FixedZone("ACDT", 10*60*60+30*60), req)
+	if err != nil {
+		t.Fatalf("eventUpdatePayloadFromForm returned error: %v", err)
+	}
+	attributes := payload["attributes"].(map[string]any)
+	if attributes["food"] != "Banana" || attributes["amount"] != "taste" || attributes["response"] != "liked" || attributes["first_time"] != true {
+		t.Fatalf("attributes = %#v", attributes)
+	}
+	if payload["occurred_at"] != "2026-12-14T16:30:00+10:30" {
+		t.Fatalf("occurred_at = %#v", payload["occurred_at"])
+	}
+}
+
 func TestMedicationTimelineEventFormatsMultipleItems(t *testing.T) {
 	loc := time.FixedZone("ACST", 9*60*60+30*60)
 	occurredAt := time.Date(2026, 7, 14, 9, 15, 0, 0, loc)

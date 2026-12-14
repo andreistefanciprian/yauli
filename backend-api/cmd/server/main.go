@@ -191,6 +191,9 @@ func runHTTPServer() error {
 			r.Route("/feeds", func(r chi.Router) {
 				r.Post("/", h.CreateFeed)
 			})
+			r.Route("/solids", func(r chi.Router) {
+				r.Post("/", h.CreateSolid)
+			})
 			r.Route("/pumps", func(r chi.Router) {
 				r.Post("/", h.CreatePump)
 			})

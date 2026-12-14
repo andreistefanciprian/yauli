@@ -50,6 +50,7 @@
                 <button type="button" class="type-filter-chip type-filter-chip-all active" data-filter-type="all" title="All events"><span class="type-filter-swatch" aria-hidden="true"></span><span class="type-filter-chip-label">All</span></button>
                 <button type="button" class="type-filter-chip" data-filter-type="nappy" title="Nappy" aria-label="Filter to nappy events"><span class="event-type-icon" aria-hidden="true">{{template "event-type-icon" "nappy"}}</span><span class="type-filter-chip-label">Nappy</span></button>
                 <button type="button" class="type-filter-chip" data-filter-type="feed" title="Feed" aria-label="Filter to feed events"><span class="event-type-icon" aria-hidden="true">{{template "event-type-icon" "feed"}}</span><span class="type-filter-chip-label">Feed</span></button>
+                <button type="button" class="type-filter-chip" data-filter-type="solid" title="Solids" aria-label="Filter to solids events"><span class="event-type-icon" aria-hidden="true">{{template "event-type-icon" "solid"}}</span><span class="type-filter-chip-label">Solids</span></button>
                 <button type="button" class="type-filter-chip" data-filter-type="pump" title="Pump" aria-label="Filter to pump events"><span class="event-type-icon" aria-hidden="true">{{template "event-type-icon" "pump"}}</span><span class="type-filter-chip-label">Pump</span></button>
                 <button type="button" class="type-filter-chip" data-filter-type="bath" title="Bath" aria-label="Filter to bath events"><span class="event-type-icon" aria-hidden="true">{{template "event-type-icon" "bath"}}</span><span class="type-filter-chip-label">Bath</span></button>
                 <button type="button" class="type-filter-chip" data-filter-type="sleep" title="Sleep" aria-label="Filter to sleep events"><span class="event-type-icon" aria-hidden="true">{{template "event-type-icon" "sleep"}}</span><span class="type-filter-chip-label">Sleep</span></button>
@@ -91,6 +92,10 @@
         <button type="button" class="type-choice type-choice-feed" data-type="feed">
           <span class="type-choice-icon event-type-icon" aria-hidden="true">{{template "event-type-icon" "feed"}}</span>
           <span>Feed</span>
+        </button>
+        <button type="button" class="type-choice type-choice-solid" data-type="solid">
+          <span class="type-choice-icon event-type-icon" aria-hidden="true">{{template "event-type-icon" "solid"}}</span>
+          <span>Solids</span>
         </button>
         <button type="button" class="type-choice type-choice-pump" data-type="pump">
           <span class="type-choice-icon event-type-icon" aria-hidden="true">{{template "event-type-icon" "pump"}}</span>
@@ -233,6 +238,16 @@
         <div class="event-create-actions">
           <button type="submit" data-feed-submit-label>Start</button>
         </div>
+      </form>
+
+      <form class="event-form" data-type="solid" hx-post="/solids" hx-target="#timeline-workspace" hx-swap="outerHTML" hx-disabled-elt="find button[type='submit']" hx-on::after-request="if(event.detail.successful) onEventSaved()" hidden>
+        <input type="hidden" name="selected_date" value="{{.Timeline.SelectedDate}}">
+        {{template "solid-event-fields"}}
+        <div class="event-occurred-at-fields">
+          <label class="field-label">Time<input type="time" name="time" value="{{.NowTime}}" required></label>
+          <label class="field-label">Date<input type="date" name="date" value="{{.NowDate}}" max="{{.NowDate}}" required></label>
+        </div>
+        <div class="event-create-actions"><button type="submit">Save</button></div>
       </form>
 
       <form class="event-form" data-type="pump" hx-post="/pumps" hx-target="#timeline-workspace" hx-swap="outerHTML" hx-disabled-elt="find button[type='submit']" hx-on::after-request="if(event.detail.successful) onEventSaved()" hidden>
@@ -586,6 +601,10 @@
             </label>
             <p class="sleep-duration-preview" data-feed-duration-preview>Add finish time to calculate duration.</p>
           </div>
+        </div>
+
+        <div class="edit-event-fields" data-edit-type="solid">
+          {{template "solid-event-fields"}}
         </div>
 
         <div class="edit-event-fields" data-edit-type="pump">

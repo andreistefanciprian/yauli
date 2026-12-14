@@ -1,3 +1,28 @@
+{{define "solid-event-fields"}}
+<label class="field-label">Food<input type="text" name="food" required placeholder="e.g. strawberry" autocomplete="off"></label>
+<fieldset class="label-chip-group"><legend>Serving method</legend>
+  <label><input type="radio" name="serving_method" value="fruit_feeder" required checked> Fruit feeder</label>
+  <label><input type="radio" name="serving_method" value="puree"> Purée</label>
+  <label><input type="radio" name="serving_method" value="mashed"> Mashed</label>
+  <label><input type="radio" name="serving_method" value="finger_food"> Finger food</label>
+  <label><input type="radio" name="serving_method" value="other"> Other</label>
+</fieldset>
+<fieldset class="label-chip-group"><legend>Amount eaten (optional)</legend>
+  <label><input type="radio" name="amount" value="taste" checked> Just a taste</label>
+  <label><input type="radio" name="amount" value="little"> A little</label>
+  <label><input type="radio" name="amount" value="some"> Some</label>
+  <label><input type="radio" name="amount" value="most"> Most offered</label>
+  <label><input type="radio" name="amount" value="all"> All offered</label>
+</fieldset>
+<fieldset class="label-chip-group"><legend>Baby's response (optional)</legend>
+  <label><input type="radio" name="response" value="liked" checked> 😊 Liked it</label>
+  <label><input type="radio" name="response" value="unsure"> 😐 Unsure</label>
+  <label><input type="radio" name="response" value="disliked"> 😣 Disliked it</label>
+</fieldset>
+<label><input type="checkbox" name="first_time" value="true"> First taste</label>
+<label class="field-label">Notes (optional)<textarea name="notes" placeholder="e.g. enjoyed sucking the juice"></textarea></label>
+{{end}}
+
 {{define "timeline-workspace"}}
 <div id="timeline-workspace" data-selected-date="{{.Timeline.SelectedDate}}"{{if .Timeline.ServerNowUnixMilli}} data-server-now-ms="{{.Timeline.ServerNowUnixMilli}}"{{end}} aria-live="polite">
   {{template "daily-report" .DailyReport}}
@@ -61,7 +86,12 @@
     data-method="{{.Method}}"
     data-notes="{{.Notes}}"
     data-text="{{.Text}}"
-    data-category="{{.Category}}">
+    data-category="{{.Category}}"
+    data-food="{{.Food}}"
+    data-serving-method="{{.ServingMethod}}"
+    data-solid-amount="{{.SolidAmount}}"
+    data-solid-response="{{.SolidResponse}}"
+    data-first-time="{{.FirstTime}}">
     <div class="event-card-open" role="button" tabindex="0" aria-label="Edit {{.TypeLabel}} event at {{.Time}}">
       <span class="event-time">{{with splitTime .Time}}{{if .Date}}<span class="event-time-date">{{.Date}}</span>{{end}}<span class="event-time-clock">{{.Clock}}</span>{{end}}</span>
       <span class="event-marker-col" aria-hidden="true">
@@ -89,6 +119,11 @@
           {{if .Notes}}<span class="medication-timeline-notes">{{.Notes}}</span>{{end}}
         </div>
         {{end}}
+        {{else if eq .EventType "solid"}}
+        <div class="event-detail solid-timeline-detail">
+          {{if .Detail}}<span>{{.Detail}}</span>{{end}}
+          {{if .Notes}}<span class="solid-timeline-notes">{{.Notes}}</span>{{end}}
+        </div>
         {{else if .Detail}}
         <div class="event-detail">
           {{if eq .EventType "nappy"}}{{template "nappy-timeline-detail-icons" (dict "HeavyWee" .HeavyWee "PooSize" .PooSizeValue)}}{{end}}
@@ -158,6 +193,7 @@
 {{define "event-type-icon"}}
 {{if eq . "nappy"}}{{template "nappy-icon"}}
 {{else if eq . "feed"}}{{template "feed-icon"}}
+{{else if eq . "solid"}}{{template "solid-icon"}}
 {{else if eq . "pump"}}{{template "pump-icon"}}
 {{else if eq . "bath"}}{{template "bath-icon"}}
 {{else if eq . "sleep"}}{{template "sleep-icon"}}
@@ -166,6 +202,12 @@
 {{else if eq . "medication"}}{{template "medication-icon"}}
 {{else if eq . "growth_measurement"}}{{template "growth-icon"}}
 {{end}}
+{{end}}
+
+{{define "solid-icon"}}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+  <path d="M6 3v7M3.5 3v4A2.5 2.5 0 0 0 6 9.5 2.5 2.5 0 0 0 8.5 7V3M6 10v11M16 3c-2 2-3 5-3 8h4v10M17 3v8"/>
+</svg>
 {{end}}
 
 {{define "nappy-icon"}}
