@@ -439,7 +439,7 @@ straight to its own existing endpoint (`/nappies`, `/feeds`, `/pumps`, ...); the
 dialog only changes what's *shown*, not the request shape. While a create is in
 flight its Save button is disabled to prevent repeated submissions. Requests
 time out after 15 seconds and interrupted connections leave the dialog open
-with guidance to check the timeline before retrying.
+with guidance to check the timeline before retrying. New feeds default to Breast.
 
 Timeline cards carry the event's editable values in `data-*` attributes and
 open the shared edit dialog when clicked or activated with Enter/Space. The
